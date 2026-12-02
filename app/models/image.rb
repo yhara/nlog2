@@ -5,6 +5,8 @@ class Image < ActiveRecord::Base
   # These should be given from the controller
   attr_writer :tempfile
   def posted_filename=(s)
+    # Rack may pass the filename as ASCII-8BIT
+    s = s.dup.force_encoding(Encoding::UTF_8).scrub
     @posted_extname = File.extname(s)
     @posted_filename_base = File.basename(s, @posted_extname)
   end
@@ -74,7 +76,7 @@ class Image < ActiveRecord::Base
 
   MAX_WIDTH = 600
   def write_thumbnail
-    self.thumb_path = self.orig_path.sub(/#{@posted_extname}\z/, ".thumb#{@posted_extname}")
+    self.thumb_path = self.orig_path.sub(/#{Regexp.escape(@posted_extname)}\z/, ".thumb#{@posted_extname}")
     img = Magick::Image.read(self.orig_path).first
     if img.columns > MAX_WIDTH
       factor = MAX_WIDTH.to_f / img.columns
