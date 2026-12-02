@@ -153,6 +153,25 @@ describe 'NLog2 edit', type: :feature do
         expect(Image.count).to eq(count+2)
         expect(Image.last.orig_file_path).to include("keeb2.jpg")
       end
+
+      it 'should accept filename containing Japanese' do
+        Dir.mktmpdir do |dir|
+          png_path = "#{dir}/ロゴ.png"
+          FileUtils.copy("#{__dir__}/../data/shiika_logo.png", png_path)
+          count = Image.count
+
+          login
+          visit '/_admin/edit/'
+          fill_editor @valid_params
+          attach_file "image", png_path
+          click_button "Preview"
+
+          expect(Image.count).to eq(count+1)
+          expect(Image.last.orig_file_path).to include("ロゴ.png")
+          expect(File.read(Image.last.orig_file_path))
+            .to eq(File.read(png_path))
+        end
+      end
     end
   end
 
