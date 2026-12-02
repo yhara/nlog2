@@ -67,9 +67,27 @@ table
         td
           p
             - tag = %{<a href="#{image.orig_html_path}" target="_blank"><img src="#{image.thumb_html_path}"></a>}
-            button onclick="navigator.clipboard.writeText('#{tag}')"
+            button onclick="copyTag(this)" data-tag=tag
               ' Copy tag
 
           p
             button hx-confirm="Delete '#{image.orig_html_path}'?" hx-post="/_admin/delete_image?id=#{image.id}" hx-swap="outerHTML"
               ' Delete
+
+javascript:
+  function copyTag(btn) {
+    const text = btn.dataset.tag;
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    };
+    try {
+      navigator.clipboard.writeText(text).catch(fallback);
+    } catch (e) {
+      fallback();
+    }
+  }
